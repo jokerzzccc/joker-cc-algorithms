@@ -1,0 +1,5 @@
+# Created at 2026-02-23T23:42:34.285
+Boot Manifest-JAR contains absolute paths in classpath 'D:\tools-joker\apache-maven-3.9.4\maven_repos_joker\org\apache\maven\surefire\surefire-booter\3.2.5\surefire-booter-3.2.5.jar'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+

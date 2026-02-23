@@ -76,6 +76,17 @@ for i in 1..n:                    // 枚举物品
 - 求"恰好装满"→ 初始化 dp[0]=0，其余 INF
 - 求"不超过容量的最大值"→ 初始化全 0
 
+**二维费用背包**（两个约束维度，如一和零 #474）：
+```
+// dp[i][j] = 最多 i 个 0、j 个 1 时的最多字符串数
+for (String s : strs) {
+    int zeros = count(s, '0'), ones = count(s, '1');
+    for (int i = m; i >= zeros; i--)       // 逆序（0-1背包）
+        for (int j = n; j >= ones; j--)
+            dp[i][j] = Math.max(dp[i][j], dp[i - zeros][j - ones] + 1);
+}
+```
+
 ---
 
 ### 1.4 记忆化搜索（自顶向下 DP）
@@ -136,6 +147,29 @@ int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
 for (int[] d : dirs) {
     int nr = r + d[0], nc = c + d[1];
     if (合法 && 未访问) { 加入队列 }
+}
+```
+
+**多源 BFS**（多个起点同时扩展，腐烂的橘子 #994、01矩阵 #542）：
+```
+// 关键：将所有源点同时入队，dist 初始化为 0，等价于虚拟超级源点
+int[][] dist = new int[m][n];
+Queue<int[]> queue = new LinkedList<>();
+for (int r = 0; r < m; r++)
+    for (int c = 0; c < n; c++)
+        if (是源点) { dist[r][c] = 0; queue.offer(new int[]{r, c}); }
+        else dist[r][c] = -1;  // 标记未访问
+
+int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
+while (!queue.isEmpty()) {
+    int[] cur = queue.poll();
+    for (int[] d : dirs) {
+        int nr = cur[0] + d[0], nc = cur[1] + d[1];
+        if (合法 && dist[nr][nc] == -1) {
+            dist[nr][nc] = dist[cur[0]][cur[1]] + 1;
+            queue.offer(new int[]{nr, nc});
+        }
+    }
 }
 ```
 
@@ -392,11 +426,34 @@ while (fast != null && fast.next != null) {
 return null; // 无环
 ```
 
+### 5.3 三数之和（固定 + 相向双指针）
+**典型题**：三数之和 #15、最接近的三数之和 #16
+
+```
+// 关键：先排序，固定 i，left/right 向中间夹逼，注意跳过重复
+Arrays.sort(nums);
+for (int i = 0; i < n - 2; i++) {
+    if (i > 0 && nums[i] == nums[i - 1]) continue;  // 外层去重
+    int left = i + 1, right = n - 1;
+    while (left < right) {
+        int sum = nums[i] + nums[left] + nums[right];
+        if (sum == 0) {
+            result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+            while (left < right && nums[left] == nums[left + 1]) left++;   // 内层去重
+            while (left < right && nums[right] == nums[right - 1]) right--;
+            left++; right--;
+        } else if (sum < 0) left++;
+        else right--;
+    }
+}
+```
+
 ---
 
-## 六、单调栈
+## 六、单调栈 / 单调队列
 
-### 核心：维护一个单调递增/递减的栈
+### 6.1 单调栈
+**核心**：维护一个单调递增/递减的栈
 **适用**：下一个更大元素、柱状图最大矩形
 
 ```
@@ -417,6 +474,33 @@ for (int i = 0; i < n; i++) {
 - 单调递增栈
 - 遍历到比栈顶小的元素时，弹出栈顶，计算以栈顶为高的矩形面积
 - 左边界 = 新栈顶，右边界 = 当前 i
+
+### 6.2 单调队列（滑动窗口最值）
+**适用**：固定窗口内的最大/最小值，O(n)
+**典型题**：滑动窗口最大值 #239、跳跃游戏 VI #1696
+
+```
+// 单调递减双端队列 → 维护窗口内最大值
+Deque<Integer> deque = new ArrayDeque<>();  // 存下标
+int[] result = new int[n - k + 1];
+
+for (int i = 0; i < n; i++) {
+    // 1. 移除已离开窗口的队首元素
+    while (!deque.isEmpty() && deque.peekFirst() < i - k + 1)
+        deque.pollFirst();
+    // 2. 维护单调递减：移除所有比当前值小的队尾元素
+    while (!deque.isEmpty() && nums[deque.peekLast()] < nums[i])
+        deque.pollLast();
+    deque.offerLast(i);
+    // 3. 窗口形成后，队首即为最大值
+    if (i >= k - 1)
+        result[i - k + 1] = nums[deque.peekFirst()];
+}
+```
+
+**与单调栈的区别**：
+- 单调栈：一端进出，处理"历史所有元素"的相对关系
+- 单调队列：双端操作，处理"固定窗口内"的最值
 
 ---
 
@@ -463,6 +547,33 @@ if (nums[left] <= nums[mid]) {
     else right = mid - 1;
 }
 ```
+
+### 7.4 左/右边界二分（查找首个/末个目标值）
+**适用**：有序数组中查找第一个或最后一个满足条件的位置
+
+```
+// 左边界：第一个 >= target 的下标（lower_bound）
+int left = 0, right = n;          // 右边界开区间
+while (left < right) {
+    int mid = left + (right - left) / 2;
+    if (nums[mid] < target) left = mid + 1;
+    else right = mid;
+}
+// left == right，即为答案；若 left == n 或 nums[left] != target 则不存在
+
+// 右边界：最后一个 <= target 的下标（upper_bound - 1）
+int left = 0, right = n;
+while (left < right) {
+    int mid = left + (right - left) / 2;
+    if (nums[mid] <= target) left = mid + 1;
+    else right = mid;
+}
+// left - 1 即为答案；若 left == 0 或 nums[left-1] != target 则不存在
+```
+
+**套路口诀**：
+- 找左边界：`nums[mid] < target` 时 `left = mid + 1`，否则 `right = mid`
+- 找右边界：`nums[mid] <= target` 时 `left = mid + 1`，否则 `right = mid`，答案取 `left - 1`
 
 ---
 
@@ -512,6 +623,30 @@ while (!queue.isEmpty()) {
         if (node.right != null) queue.offer(node.right);
     }
     result.add(level);
+}
+```
+
+### 8.4 迭代遍历（栈模拟，面试常考）
+
+```
+// 前序迭代（根→左→右）：先压右再压左
+Deque<TreeNode> stack = new ArrayDeque<>();
+stack.push(root);
+while (!stack.isEmpty()) {
+    TreeNode node = stack.pop();
+    result.add(node.val);                             // 处理当前节点
+    if (node.right != null) stack.push(node.right);  // 先压右（后出）
+    if (node.left != null) stack.push(node.left);    // 后压左（先出）
+}
+
+// 中序迭代（左→根→右）：一路向左压栈，回溯时处理
+Deque<TreeNode> stack = new ArrayDeque<>();
+TreeNode cur = root;
+while (cur != null || !stack.isEmpty()) {
+    while (cur != null) { stack.push(cur); cur = cur.left; }  // 压左链
+    cur = stack.pop();
+    result.add(cur.val);   // 处理当前节点
+    cur = cur.right;       // 转向右子树
 }
 ```
 
@@ -568,21 +703,320 @@ int partition(int[] nums, int left, int right) {
 
 ---
 
+## 十一、前缀和
+
+### 核心思路
+预计算前缀和数组，将"区间求和"从 O(n) 降为 O(1)。
+
+### 11.1 一维前缀和
+**典型题**：区间和查询、子数组和等于 K #560
+
+```
+// 构建前缀和数组
+int[] prefix = new int[n + 1];
+for (int i = 0; i < n; i++)
+    prefix[i + 1] = prefix[i] + nums[i];
+
+// 区间 [l, r] 的和
+int rangeSum = prefix[r + 1] - prefix[l];
+```
+
+**子数组和等于 K 套路**（哈希表优化）：
+```
+// prefix[j] - prefix[i] == k → 找有多少个 prefix[i] == prefix[j] - k
+Map<Integer, Integer> map = new HashMap<>();
+map.put(0, 1); // 空前缀
+int sum = 0, count = 0;
+for (int num : nums) {
+    sum += num;
+    count += map.getOrDefault(sum - k, 0);
+    map.merge(sum, 1, Integer::sum);
+}
+```
+
+### 11.2 二维前缀和
+**典型题**：矩阵区域和 #304
+
+```
+// 构建
+prefix[i][j] = prefix[i-1][j] + prefix[i][j-1] - prefix[i-1][j-1] + matrix[i-1][j-1]
+
+// 查询 (r1,c1) 到 (r2,c2) 的矩形区域和
+sum = prefix[r2+1][c2+1] - prefix[r1][c2+1] - prefix[r2+1][c1] + prefix[r1][c1]
+```
+
+### 11.3 差分数组（区间批量修改）
+**核心**：O(1) 修改区间，O(n) 还原。前缀和的逆操作。
+**典型题**：区间加法 #370、航班预订统计 #1109、拼车 #1094
+
+```
+// 构建差分数组
+int[] diff = new int[n + 1];  // 多一位防止越界
+
+// 对区间 [l, r] 统一加 val（O(1)）
+void update(int l, int r, int val) {
+    diff[l] += val;
+    diff[r + 1] -= val;
+}
+
+// 还原原数组（对差分数组求前缀和）
+int[] result = new int[n];
+result[0] = diff[0];
+for (int i = 1; i < n; i++)
+    result[i] = result[i - 1] + diff[i];
+```
+
+**套路识别**：题目涉及"对某段区间批量加/减"→ 差分数组；"查询区间和"→ 前缀和
+
+---
+
+## 十二、贪心
+
+### 核心思路
+每一步选择当前最优解，期望全局最优。需要证明贪心选择性质。
+
+### 12.1 区间调度（按结束时间排序）
+**典型题**：无重叠区间 #435、用最少箭引爆气球 #452
+
+```
+// 按结束时间升序排列
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
+
+int count = 1;         // 至少选一个区间
+int end = intervals[0][1];
+for (int i = 1; i < intervals.length; i++) {
+    if (intervals[i][0] >= end) {   // 不重叠，可以选
+        count++;
+        end = intervals[i][1];
+    }
+}
+// 需要移除的区间数 = intervals.length - count
+```
+
+### 12.2 跳跃游戏
+**典型题**：跳跃游戏 #55、跳跃游戏 II #45
+
+```
+// 跳跃游戏 II：贪心求最少跳跃次数
+int jumps = 0, curEnd = 0, farthest = 0;
+for (int i = 0; i < n - 1; i++) {
+    farthest = Math.max(farthest, i + nums[i]);
+    if (i == curEnd) {     // 到达当前跳跃的边界
+        jumps++;
+        curEnd = farthest;
+    }
+}
+```
+
+### 12.3 分配问题
+**典型题**：分发糖果 #135
+
+```
+// 两次遍历：左到右保证右边比左边大的多分，右到左保证左边比右边大的多分
+int[] candies = new int[n];
+Arrays.fill(candies, 1);
+for (int i = 1; i < n; i++)
+    if (ratings[i] > ratings[i - 1]) candies[i] = candies[i - 1] + 1;
+for (int i = n - 2; i >= 0; i--)
+    if (ratings[i] > ratings[i + 1]) candies[i] = Math.max(candies[i], candies[i + 1] + 1);
+```
+
+---
+
+## 十三、位运算
+
+### 核心技巧
+```
+x & (x - 1)    // 消除最低位的 1（Brian Kernighan）
+x & (-x)       // 提取最低位的 1（lowbit）
+x ^ x == 0     // 异或自消
+x ^ 0 == x     // 异或恒等
+```
+
+### 13.1 只出现一次的数字
+**典型题**：#136（一个）、#137（位计数）、#260（两个）
+
+```
+// #136：其他数字出现两次，一个出现一次 → 全部异或
+int result = 0;
+for (int num : nums) result ^= num;
+return result;
+```
+
+```
+// #260：两个不同的数各出现一次 → 异或后按某位分组
+int xor = 0;
+for (int num : nums) xor ^= num;
+int diff = xor & (-xor);  // 取最低位的 1，两个数在该位不同
+int a = 0, b = 0;
+for (int num : nums) {
+    if ((num & diff) == 0) a ^= num;
+    else b ^= num;
+}
+```
+
+### 13.2 位操作常用套路
+```
+// 判断第 k 位是否为 1
+(n >> k) & 1
+
+// 设置第 k 位为 1
+n | (1 << k)
+
+// 清除第 k 位
+n & ~(1 << k)
+
+// 统计 1 的个数（位计数 / popcount）
+int count = 0;
+while (n != 0) { n &= (n - 1); count++; }
+
+// 判断是否是 2 的幂
+n > 0 && (n & (n - 1)) == 0
+```
+
+---
+
+## 十四、区间问题
+
+### 核心套路
+1. 按左端点（或右端点）排序
+2. 遍历时维护当前区间的边界
+
+### 14.1 合并区间 #56
+```
+Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+List<int[]> merged = new ArrayList<>();
+for (int[] interval : intervals) {
+    if (merged.isEmpty() || merged.get(merged.size() - 1)[1] < interval[0]) {
+        merged.add(interval);  // 不重叠，新增
+    } else {
+        merged.get(merged.size() - 1)[1] =
+            Math.max(merged.get(merged.size() - 1)[1], interval[1]); // 合并
+    }
+}
+```
+
+### 14.2 插入区间 #57
+```
+// 三段式处理：左侧不重叠 → 重叠合并 → 右侧不重叠
+List<int[]> result = new ArrayList<>();
+int i = 0;
+// 1. 左侧完全不重叠
+while (i < n && intervals[i][1] < newInterval[0])
+    result.add(intervals[i++]);
+// 2. 重叠区间合并
+while (i < n && intervals[i][0] <= newInterval[1]) {
+    newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+    newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+    i++;
+}
+result.add(newInterval);
+// 3. 右侧完全不重叠
+while (i < n) result.add(intervals[i++]);
+```
+
+### 14.3 会议室问题（扫描线）
+**典型题**：会议室 II #253（最小会议室数）
+
+```
+// 差分/扫描线：将开始和结束拆成事件
+int[] starts = new int[n], ends = new int[n];
+for (int i = 0; i < n; i++) {
+    starts[i] = intervals[i][0];
+    ends[i] = intervals[i][1];
+}
+Arrays.sort(starts);
+Arrays.sort(ends);
+
+int rooms = 0, maxRooms = 0, j = 0;
+for (int i = 0; i < n; i++) {
+    if (starts[i] < ends[j]) rooms++;       // 需要新房间
+    else j++;                                // 复用已结束的房间
+    maxRooms = Math.max(maxRooms, rooms);
+}
+```
+
+---
+
+## 十五、Trie（前缀树）
+
+**适用**：字符串前缀匹配、自动补全、单词搜索
+**典型题**：实现 Trie #208、单词搜索 II #212、添加与搜索单词 #211
+
+```
+class Trie {
+    private Trie[] children = new Trie[26];
+    private boolean isEnd = false;
+
+    // 插入单词
+    public void insert(String word) {
+        Trie node = this;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null)
+                node.children[idx] = new Trie();
+            node = node.children[idx];
+        }
+        node.isEnd = true;
+    }
+
+    // 精确查找
+    public boolean search(String word) {
+        Trie node = searchPrefix(word);
+        return node != null && node.isEnd;
+    }
+
+    // 前缀查找
+    public boolean startsWith(String prefix) {
+        return searchPrefix(prefix) != null;
+    }
+
+    // 公共辅助：沿前缀路径走到底
+    private Trie searchPrefix(String prefix) {
+        Trie node = this;
+        for (char c : prefix.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) return null;
+            node = node.children[idx];
+        }
+        return node;
+    }
+}
+```
+
+**复杂度**：插入/查询均 O(L)，L 为字符串长度；空间 O(总字符数 × 26)
+
+---
+
 ## 模式速查表
 
 | 关键词 | 对应模式 |
 |--------|---------|
 | 最长/最短子数组 | 滑动窗口 |
 | 有序数组查找 | 二分查找 |
+| 查找第一个/最后一个目标 | 左/右边界二分 |
 | 两数之和（有序） | 双指针 |
+| 三数之和/多数之和 | 排序 + 相向双指针 |
 | 下一个更大元素 | 单调栈 |
 | 矩形面积最大 | 单调栈 |
+| 滑动窗口最大值 | 单调队列 |
 | 最短路（无权） | BFS |
+| 多个起点最短距离 | 多源 BFS |
 | 最短路（有权） | Dijkstra |
 | 依赖关系排序 | 拓扑排序 |
 | 连通性判断 | 并查集 / DFS |
 | 所有方案枚举 | 回溯 |
 | 最优子结构 | 动态规划 |
+| 两个约束维度的背包 | 二维费用背包 |
 | 子数组/子串计数 | 前缀和 |
+| 区间批量修改 | 差分数组 |
 | 树的路径最值 | 树形DP（后序） |
 | 第 K 大/小 | 快速选择 / 小顶堆 |
+| 区间和查询 | 前缀和 |
+| 活动安排/最少移除 | 贪心（区间调度） |
+| 区间合并/插入 | 排序 + 线性扫描 |
+| 最少会议室 | 扫描线 / 差分 |
+| 只出现一次 | 位运算（异或） |
+| 是否 2 的幂 | 位运算 |
+| 子数组和等于 K | 前缀和 + 哈希表 |
+| 单词前缀匹配/自动补全 | Trie |

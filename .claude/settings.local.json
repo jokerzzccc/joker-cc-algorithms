@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch",
+      "Bash(mkdir:*)",
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(git:*)",
+      "Bash(echo:*)",
+      "Bash(powershell:*)",
+      "Skill(skill-creator)",
+      "Bash(python scripts/init_skill.py:*)",
+      "Bash(set PYTHONIOENCODING=utf-8)",
+      "Bash(python scripts/package_skill.py:*)",
+      "Bash(pip install:*)",
+      "Bash(chcp 65001)",
+      "Skill(mcp-builder)",
+      "mcp__playwright__playwright_navigate",
+      "mcp__playwright__playwright_screenshot",
+      "mcp__playwright__playwright_get_visible_html",
+      "mcp__playwright__playwright_evaluate",
+      "mcp__playwright__playwright_close",
+      "Bash(dir \"%USERPROFILE%\\\\.claude\")",
+      "Bash(dir \"%USERPROFILE%\\\\AppData\\\\Roaming\\\\Claude\")",
+      "Bash(dir \"%USERPROFILE%\\\\.config\\\\claude\")",
+      "Bash(where:*)",
+      "mcp__playwright__playwright_console_logs",
+      "Bash(python download_images.py:*)",
+      "Bash(curl:*)",
+      "Bash(python:*)",
+      "Bash(del:*)",
+      "Bash(ls:*)",
+      "Bash(cd \"D:/dev-joker/ClaudeCode/joker-claude-project-04-algorithms\" && mvn test 2>&1)"
+    ]
+  }
+}
