@@ -988,6 +988,299 @@ class Trie {
 
 ---
 
+## 十六、区间 DP
+
+### 核心思路
+`dp[i][j]` 表示区间 `[i, j]` 的最优解，遍历顺序：**先枚举区间长度，再枚举左端点**。
+
+```
+// 初始化：单个元素（长度为 1）
+for (int i = 0; i < n; i++) dp[i][i] = base_case;
+
+// 枚举区间长度（从 2 到 n）
+for (int len = 2; len <= n; len++) {
+    for (int i = 0; i <= n - len; i++) {
+        int j = i + len - 1;
+        dp[i][j] = INF;
+        for (int k = i; k < j; k++) {   // 枚举分割点
+            dp[i][j] = Math.min(dp[i][j], dp[i][k] + dp[k+1][j] + cost(i, k, j));
+        }
+    }
+}
+```
+
+**戳气球 #312**（`dp[i][j]` = 消灭开区间 `(i,j)` 内所有气球的最大硬币，i/j 是边界不戳）：
+```
+// 枚举最后一个被戳的气球 k
+dp[i][j] = max(dp[i][k] + nums[i]*nums[k]*nums[j] + dp[k][j])  // i < k < j
+```
+
+**最长回文子序列 #516**：
+```
+// dp[i][j] = s[i..j] 的最长回文子序列长度；dp[i][i] = 1
+if (s[i] == s[j]) dp[i][j] = dp[i+1][j-1] + 2;
+else              dp[i][j] = Math.max(dp[i+1][j], dp[i][j-1]);
+```
+
+---
+
+## 十七、状态压缩 DP（Bitmask DP）
+
+### 核心思路
+用整数的二进制位表示集合状态，适用于元素数量 ≤ 20 的枚举子集问题。
+
+```
+// dp[mask][i] = 经过 mask 表示的节点集合且最后到达节点 i 的最小代价
+int[][] dp = new int[1 << n][n];
+for (int[] row : dp) Arrays.fill(row, INF);
+dp[1 << start][start] = 0;
+
+for (int mask = 0; mask < (1 << n); mask++) {
+    for (int last = 0; last < n; last++) {
+        if ((mask & (1 << last)) == 0 || dp[mask][last] == INF) continue;
+        for (int next = 0; next < n; next++) {
+            if ((mask & (1 << next)) != 0) continue;  // 已访问
+            int newMask = mask | (1 << next);
+            dp[newMask][next] = Math.min(dp[newMask][next],
+                                         dp[mask][last] + dist[last][next]);
+        }
+    }
+}
+```
+
+**常用位操作**：
+```
+(mask >> i) & 1            // 判断第 i 位是否为 1
+mask | (1 << i)            // 加入第 i 个元素
+mask ^ (1 << i)            // 删除第 i 个元素（已知该位为 1）
+Integer.bitCount(mask)     // 集合大小（元素个数）
+
+// 枚举 mask 的所有非空子集
+for (int sub = mask; sub > 0; sub = (sub - 1) & mask) { ... }
+```
+
+---
+
+## 十八、Bellman-Ford / SPFA
+
+### 适用场景
+含负权边的最短路；检测负权环；有跳数限制的最短路（如最便宜的航班 #787）
+
+**Bellman-Ford**（O(VE)，最多松弛 V-1 轮）：
+```
+int[] dist = new int[n];
+Arrays.fill(dist, INF);
+dist[start] = 0;
+
+for (int i = 0; i < n - 1; i++) {       // 最多 V-1 轮
+    for (int[] edge : edges) {           // edge = [from, to, weight]
+        int u = edge[0], v = edge[1], w = edge[2];
+        if (dist[u] != INF && dist[u] + w < dist[v])
+            dist[v] = dist[u] + w;
+    }
+}
+// 第 V 轮仍能松弛 → 存在负权环
+```
+
+**SPFA（队列优化版，平均 O(E)）**：
+```
+Queue<Integer> queue = new LinkedList<>();
+boolean[] inQueue = new boolean[n];
+int[] dist = new int[n];
+Arrays.fill(dist, INF);
+dist[start] = 0;
+queue.offer(start);
+inQueue[start] = true;
+
+while (!queue.isEmpty()) {
+    int u = queue.poll();
+    inQueue[u] = false;
+    for (int[] edge : graph[u]) {        // edge = [to, weight]
+        int v = edge[0], w = edge[1];
+        if (dist[u] + w < dist[v]) {
+            dist[v] = dist[u] + w;
+            if (!inQueue[v]) { queue.offer(v); inQueue[v] = true; }
+        }
+    }
+}
+```
+
+**有 K 步限制的套路（#787）**：Bellman-Ford 限制松弛轮数为 K，每轮使用上轮快照防止同轮内多次跳跃。
+
+---
+
+## 十九、Floyd-Warshall（全对最短路）
+
+**适用**：节点数 ≤ 500，求所有节点对最短路，O(V³)
+
+```
+int[][] dist = new int[n][n];
+for (int[] row : dist) Arrays.fill(row, INF);
+for (int i = 0; i < n; i++) dist[i][i] = 0;
+for (int[] edge : edges) dist[edge[0]][edge[1]] = edge[2];  // 初始化边权
+
+// 枚举中间节点 k（顺序不能改变）
+for (int k = 0; k < n; k++)
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < n; j++)
+            if (dist[i][k] != INF && dist[k][j] != INF)
+                dist[i][j] = Math.min(dist[i][j], dist[i][k] + dist[k][j]);
+
+// dist[i][i] < 0 → 存在负权环
+```
+
+---
+
+## 二十、树状数组（Binary Indexed Tree / Fenwick Tree）
+
+**适用**：单点更新 + 前缀和查询，O(log n)；代码比线段树更简洁
+
+```
+int[] bit = new int[n + 1];  // 下标从 1 开始
+
+// 单点更新：将位置 i 的值加 delta
+void update(int i, int delta) {
+    for (; i <= n; i += i & (-i))   // lowbit(i) = i & (-i)，每次跳到父节点
+        bit[i] += delta;
+}
+
+// 前缀查询：[1, i] 的和
+int query(int i) {
+    int sum = 0;
+    for (; i > 0; i -= i & (-i))   // 每次去掉最低位的 1
+        sum += bit[i];
+    return sum;
+}
+
+// 区间查询 [l, r]
+int rangeQuery(int l, int r) {
+    return query(r) - query(l - 1);
+}
+```
+
+**逆序对套路**（离散化 + 树状数组，O(n log n)）：
+```
+// 离散化后从右往左遍历：
+// query(nums[i] - 1) = 已处理中比 nums[i] 小的数量（即 nums[i] 右边的逆序对数）
+// update(nums[i], 1) 将 nums[i] 计入 BIT
+```
+
+**树状数组 vs 线段树对比**：
+- 树状数组：代码 ~10 行，仅支持"可差分"的前缀查询（区间和）
+- 线段树：代码 ~30 行，支持区间最值、区间批量更新（懒标记），功能更强
+
+---
+
+## 二十一、线段树（Segment Tree）
+
+**适用**：区间查询 + 单点/区间更新，O(log n)；支持区间最值等不可差分操作
+
+```
+int[] tree = new int[4 * n];
+
+// 建树
+void build(int[] nums, int node, int start, int end) {
+    if (start == end) { tree[node] = nums[start]; return; }
+    int mid = (start + end) / 2;
+    build(nums, 2*node, start, mid);
+    build(nums, 2*node+1, mid+1, end);
+    tree[node] = tree[2*node] + tree[2*node+1];  // 可改为 Math.min/max
+}
+
+// 单点更新
+void update(int node, int start, int end, int idx, int val) {
+    if (start == end) { tree[node] = val; return; }
+    int mid = (start + end) / 2;
+    if (idx <= mid) update(2*node, start, mid, idx, val);
+    else            update(2*node+1, mid+1, end, idx, val);
+    tree[node] = tree[2*node] + tree[2*node+1];
+}
+
+// 区间查询 [l, r]
+int query(int node, int start, int end, int l, int r) {
+    if (r < start || end < l) return 0;              // 完全不相交
+    if (l <= start && end <= r) return tree[node];   // 完全包含
+    int mid = (start + end) / 2;
+    return query(2*node, start, mid, l, r)
+         + query(2*node+1, mid+1, end, l, r);
+}
+```
+
+---
+
+## 二十二、KMP 字符串匹配
+
+**适用**：在文本串中查找模式串的所有位置，O(n+m)
+
+```
+// 构建 next 数组（部分匹配表）
+// next[i] = 模式串 p[0..i] 的最长真前缀 == 真后缀的长度
+int[] buildNext(String p) {
+    int m = p.length();
+    int[] next = new int[m];
+    for (int i = 1, k = 0; i < m; i++) {
+        while (k > 0 && p.charAt(k) != p.charAt(i)) k = next[k - 1];  // 回退
+        if (p.charAt(k) == p.charAt(i)) k++;
+        next[i] = k;
+    }
+    return next;
+}
+
+// KMP 匹配，返回所有匹配起始位置
+List<Integer> kmp(String text, String pattern) {
+    int[] next = buildNext(pattern);
+    List<Integer> res = new ArrayList<>();
+    for (int i = 0, k = 0; i < text.length(); i++) {
+        while (k > 0 && text.charAt(i) != pattern.charAt(k)) k = next[k - 1];
+        if (text.charAt(i) == pattern.charAt(k)) k++;
+        if (k == pattern.length()) {
+            res.add(i - k + 1);   // 找到匹配，起始位置
+            k = next[k - 1];      // 继续寻找下一个
+        }
+    }
+    return res;
+}
+```
+
+---
+
+## 二十三、DFS 版拓扑排序（三色标记）
+
+**适用**：检测有向图中是否存在环；得到逆拓扑序
+
+```
+// 颜色：0 = 未访问（白）；1 = 访问中（灰，在递归栈中）；2 = 已完成（黑）
+int[] color = new int[n];
+List<Integer> order = new ArrayList<>();
+boolean hasCycle = false;
+
+void dfs(int u) {
+    if (hasCycle) return;
+    color[u] = 1;                                          // 标灰：进入递归栈
+    for (int v : graph[u]) {
+        if (color[v] == 1) { hasCycle = true; return; }   // 灰→灰：发现环
+        if (color[v] == 0) dfs(v);                        // 白→继续搜索
+    }
+    color[u] = 2;   // 标黑：离开递归栈
+    order.add(u);   // 后序加入
+}
+
+for (int i = 0; i < n; i++)
+    if (color[i] == 0) dfs(i);
+Collections.reverse(order);  // 翻转后序得到拓扑序
+```
+
+**与 Kahn（BFS）对比**：
+
+| | Kahn（BFS） | DFS 三色 |
+|--|--|--|
+| 拓扑序 | 直接得到 | 需翻转后序 |
+| 检测环 | `order.size() != n` | 遇到灰色节点 |
+| 层级信息 | 容易获取 | 不易获取 |
+| 代码简洁度 | 略长 | 略短 |
+
+---
+
 ## 模式速查表
 
 | 关键词 | 对应模式 |
@@ -1020,3 +1313,13 @@ class Trie {
 | 是否 2 的幂 | 位运算 |
 | 子数组和等于 K | 前缀和 + 哈希表 |
 | 单词前缀匹配/自动补全 | Trie |
+| 区间内最优分割/合并 | 区间 DP |
+| 集合状态枚举（元素 ≤ 20）| 状态压缩 DP |
+| 含负权边的最短路 | Bellman-Ford / SPFA |
+| 有跳数限制的最短路 | Bellman-Ford（限松弛轮数）|
+| 所有节点对最短路 | Floyd-Warshall |
+| 单点更新 + 前缀和查询 | 树状数组（BIT）|
+| 区间更新 + 区间最值查询 | 线段树 |
+| 逆序对计数 | 树状数组 + 离散化 |
+| 字符串模式匹配（精确查找）| KMP |
+| 检测有向图环 | DFS 三色标记 |
