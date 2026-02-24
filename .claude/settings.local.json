@@ -32,7 +32,11 @@
       "Bash(python:*)",
       "Bash(del:*)",
       "Bash(ls:*)",
-      "Bash(cd \"D:/dev-joker/ClaudeCode/joker-claude-project-04-algorithms\" && mvn test 2>&1)"
+      "Bash(cd \"D:/dev-joker/ClaudeCode/joker-claude-project-04-algorithms\" && mvn test 2>&1)",
+      "Bash(ssh:*)",
+      "Bash(cd \"D:/dev-joker/ClaudeCode/joker-claude-project-04-algorithms\" && mvn compile 2>&1)",
+      "Bash(python3:*)",
+      "Bash(cd:*)"
     ]
   }
 }

@@ -14,7 +14,7 @@
 ### 1.1 一维 DP（线性 DP）
 **典型题**：LIS #300、零钱兑换 #322、爬楼梯
 
-```
+```java
 // 模板：以 i 结尾（或前 i 个）的最优解
 dp[0] = base case
 for i in 1..n:
@@ -24,7 +24,7 @@ for i in 1..n:
 ```
 
 **LIS 套路**：
-```
+```java
 dp[i] = max(dp[j] + 1)，其中 j < i && nums[j] < nums[i]
 时间 O(n²) → 二分优化 O(n log n)
 ```
@@ -34,7 +34,7 @@ dp[i] = max(dp[j] + 1)，其中 j < i && nums[j] < nums[i]
 ### 1.2 二维 DP
 **典型题**：编辑距离 #72、LCS #1143、不同路径 #62
 
-```
+```java
 // 模板
 dp[0][j] = base case（第一行）
 dp[i][0] = base case（第一列）
@@ -47,7 +47,7 @@ for i in 1..m:
 ```
 
 **编辑距离核心**：
-```
+```java
 if s[i] == t[j]: dp[i][j] = dp[i-1][j-1]
 else:            dp[i][j] = 1 + min(dp[i-1][j],   // 删除
                                      dp[i][j-1],   // 插入
@@ -59,14 +59,14 @@ else:            dp[i][j] = 1 + min(dp[i-1][j],   // 删除
 ### 1.3 背包问题
 
 **0-1 背包**（每个物品只能用一次）：
-```
+```java
 for i in 1..n:                    // 枚举物品
     for j in W..weight[i]:        // 逆序枚举容量（防重复使用）
         dp[j] = max(dp[j], dp[j - weight[i]] + value[i])
 ```
 
 **完全背包**（每个物品可无限使用，如零钱兑换）：
-```
+```java
 for i in 1..n:                    // 枚举物品
     for j in weight[i]..W:        // 正序枚举容量（允许重复使用）
         dp[j] = min(dp[j], dp[j - weight[i]] + 1)
@@ -77,7 +77,7 @@ for i in 1..n:                    // 枚举物品
 - 求"不超过容量的最大值"→ 初始化全 0
 
 **二维费用背包**（两个约束维度，如一和零 #474）：
-```
+```java
 // dp[i][j] = 最多 i 个 0、j 个 1 时的最多字符串数
 for (String s : strs) {
     int zeros = count(s, '0'), ones = count(s, '1');
@@ -92,7 +92,7 @@ for (String s : strs) {
 ### 1.4 记忆化搜索（自顶向下 DP）
 **典型题**：单词拆分 #139
 
-```
+```java
 Map<Integer, Boolean> memo = new HashMap<>();
 
 boolean dfs(int start) {
@@ -117,7 +117,7 @@ boolean dfs(int start) {
 ### 2.1 BFS（层序遍历 / 最短路）
 **适用**：无权图最短路、层级关系
 
-```
+```java
 Queue<Integer> queue = new LinkedList<>();
 boolean[] visited = new boolean[n];
 queue.offer(start);
@@ -141,7 +141,7 @@ while (!queue.isEmpty()) {
 ```
 
 **矩阵 BFS 套路**（岛屿、最短路径）：
-```
+```java
 int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
 // 每次从 (r, c) 扩展四个方向
 for (int[] d : dirs) {
@@ -151,7 +151,7 @@ for (int[] d : dirs) {
 ```
 
 **多源 BFS**（多个起点同时扩展，腐烂的橘子 #994、01矩阵 #542）：
-```
+```java
 // 关键：将所有源点同时入队，dist 初始化为 0，等价于虚拟超级源点
 int[][] dist = new int[m][n];
 Queue<int[]> queue = new LinkedList<>();
@@ -177,7 +177,7 @@ while (!queue.isEmpty()) {
 
 ### 2.2 DFS（连通分量 / 路径搜索）
 
-```
+```java
 boolean[] visited = new boolean[n];
 
 void dfs(int node) {
@@ -196,7 +196,7 @@ void dfs(int node) {
 ### 2.3 拓扑排序（Kahn 算法 / BFS）
 **适用**：有向无环图（DAG）、依赖关系、课程表
 
-```
+```java
 // 1. 统计入度
 int[] inDegree = new int[n];
 for (int[] edge : edges) inDegree[edge[1]]++;
@@ -226,7 +226,7 @@ return order.size() == n ? order : new int[0];
 ### 2.4 Dijkstra（带权最短路）
 **适用**：非负权重图
 
-```
+```java
 // 小顶堆：[距离, 节点]
 PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
 int[] dist = new int[n];
@@ -253,7 +253,7 @@ while (!pq.isEmpty()) {
 ### 2.5 并查集（Union-Find）
 **适用**：连通性判断、合并集合
 
-```
+```java
 int[] parent = new int[n];
 int[] rank = new int[n];
 
@@ -283,7 +283,7 @@ boolean union(int x, int y) {
 ## 三、回溯 / 搜索
 
 ### 核心框架
-```
+```java
 void backtrack(路径, 选择列表) {
     if (终止条件) {
         result.add(new ArrayList<>(路径));
@@ -301,7 +301,7 @@ void backtrack(路径, 选择列表) {
 ---
 
 ### 3.1 全排列（元素不重复）#46
-```
+```java
 // 关键：used 数组标记已选择元素
 boolean[] used = new boolean[n];
 
@@ -323,7 +323,7 @@ void backtrack(int[] nums, List<Integer> path) {
 ---
 
 ### 3.2 子集 / 组合（从 start 开始枚举）
-```
+```java
 // 关键：start 参数避免重复，每次从 i+1 开始
 void backtrack(int[] nums, int start, List<Integer> path) {
     result.add(new ArrayList<>(path));   // 每个状态都是一个子集
@@ -339,7 +339,7 @@ void backtrack(int[] nums, int start, List<Integer> path) {
 ---
 
 ### 3.3 N 皇后约束剪枝
-```
+```java
 // 三个集合标记冲突列、主对角线、反对角线
 Set<Integer> cols, diag1, diag2;
 
@@ -361,7 +361,7 @@ void backtrack(int row) {
 ## 四、滑动窗口
 
 ### 不定长窗口（最长/最短子数组）
-```
+```java
 int left = 0, right = 0;
 // 维护窗口内的状态（哈希表、计数等）
 
@@ -382,7 +382,7 @@ while (right < n) {
 ```
 
 **定长窗口**（固定大小 k）：
-```
+```java
 // 进入窗口
 window.add(s[right]);
 // 离开窗口
@@ -398,7 +398,7 @@ if (right >= k - 1) ans = max(ans, window.max());
 ### 5.1 相向双指针（两端向中间）
 **适用**：有序数组、接雨水、回文判断
 
-```
+```java
 int left = 0, right = n - 1;
 while (left < right) {
     if (满足条件) { 记录结果; left++; right--; }
@@ -410,7 +410,7 @@ while (left < right) {
 ### 5.2 同向双指针（快慢指针）
 **适用**：链表环检测、原地删除
 
-```
+```java
 // 链表环检测（Floyd）
 ListNode slow = head, fast = head;
 while (fast != null && fast.next != null) {
@@ -429,7 +429,7 @@ return null; // 无环
 ### 5.3 三数之和（固定 + 相向双指针）
 **典型题**：三数之和 #15、最接近的三数之和 #16
 
-```
+```java
 // 关键：先排序，固定 i，left/right 向中间夹逼，注意跳过重复
 Arrays.sort(nums);
 for (int i = 0; i < n - 2; i++) {
@@ -456,7 +456,7 @@ for (int i = 0; i < n - 2; i++) {
 **核心**：维护一个单调递增/递减的栈
 **适用**：下一个更大元素、柱状图最大矩形
 
-```
+```java
 // 单调递减栈 → 求右边第一个更大元素
 Deque<Integer> stack = new ArrayDeque<>();
 int[] result = new int[n];
@@ -479,7 +479,7 @@ for (int i = 0; i < n; i++) {
 **适用**：固定窗口内的最大/最小值，O(n)
 **典型题**：滑动窗口最大值 #239、跳跃游戏 VI #1696
 
-```
+```java
 // 单调递减双端队列 → 维护窗口内最大值
 Deque<Integer> deque = new ArrayDeque<>();  // 存下标
 int[] result = new int[n - k + 1];
@@ -507,7 +507,7 @@ for (int i = 0; i < n; i++) {
 ## 七、二分查找
 
 ### 7.1 标准二分（查找精确值）
-```
+```java
 int left = 0, right = n - 1;
 while (left <= right) {
     int mid = left + (right - left) / 2;
@@ -521,7 +521,7 @@ return -1;
 ### 7.2 二分答案（在值域上二分）
 **适用**：最小化最大值、最大化最小值
 
-```
+```java
 // "是否可行"函数
 boolean canAchieve(int mid) { ... }
 
@@ -535,7 +535,7 @@ return left;
 ```
 
 ### 7.3 旋转数组二分 #33
-```
+```java
 // 关键：判断哪半边有序
 if (nums[left] <= nums[mid]) {
     // 左半有序
@@ -551,7 +551,7 @@ if (nums[left] <= nums[mid]) {
 ### 7.4 左/右边界二分（查找首个/末个目标值）
 **适用**：有序数组中查找第一个或最后一个满足条件的位置
 
-```
+```java
 // 左边界：第一个 >= target 的下标（lower_bound）
 int left = 0, right = n;          // 右边界开区间
 while (left < right) {
@@ -580,7 +580,7 @@ while (left < right) {
 ## 八、树的遍历
 
 ### 8.1 DFS 三种顺序
-```
+```java
 void dfs(TreeNode node) {
     if (node == null) return;
     // 前序：处理 node（根→左→右）
@@ -594,7 +594,7 @@ void dfs(TreeNode node) {
 ### 8.2 树形 DP（后序 + 返回值）
 **典型题**：最大路径和 #124、最近公共祖先 #236
 
-```
+```java
 // 后序遍历：先处理子树，再汇聚到根
 int dfs(TreeNode node) {
     if (node == null) return 0;
@@ -610,7 +610,7 @@ int dfs(TreeNode node) {
 ```
 
 ### 8.3 BFS 层序遍历
-```
+```java
 Queue<TreeNode> queue = new LinkedList<>();
 queue.offer(root);
 while (!queue.isEmpty()) {
@@ -628,7 +628,7 @@ while (!queue.isEmpty()) {
 
 ### 8.4 迭代遍历（栈模拟，面试常考）
 
-```
+```java
 // 前序迭代（根→左→右）：先压右再压左
 Deque<TreeNode> stack = new ArrayDeque<>();
 stack.push(root);
@@ -655,7 +655,7 @@ while (cur != null || !stack.isEmpty()) {
 ## 九、堆（优先队列）
 
 ### Top K 问题
-```
+```java
 // 维护大小为 K 的小顶堆
 PriorityQueue<Integer> minHeap = new PriorityQueue<>();
 for (int num : nums) {
@@ -666,7 +666,7 @@ for (int num : nums) {
 ```
 
 ### 合并 K 个有序序列
-```
+```java
 // 小顶堆：[值, 来自哪个序列, 该序列下一个位置]
 PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);
 // 初始化：每个序列的第一个元素入堆
@@ -682,7 +682,7 @@ while (!pq.isEmpty()) {
 
 **适用**：第 K 大/小元素，O(n) 平均
 
-```
+```java
 int quickSelect(int[] nums, int left, int right, int k) {
     int pivot = partition(nums, left, right);
     if (pivot == k) return nums[k];
@@ -711,7 +711,7 @@ int partition(int[] nums, int left, int right) {
 ### 11.1 一维前缀和
 **典型题**：区间和查询、子数组和等于 K #560
 
-```
+```java
 // 构建前缀和数组
 int[] prefix = new int[n + 1];
 for (int i = 0; i < n; i++)
@@ -722,7 +722,7 @@ int rangeSum = prefix[r + 1] - prefix[l];
 ```
 
 **子数组和等于 K 套路**（哈希表优化）：
-```
+```java
 // prefix[j] - prefix[i] == k → 找有多少个 prefix[i] == prefix[j] - k
 Map<Integer, Integer> map = new HashMap<>();
 map.put(0, 1); // 空前缀
@@ -737,7 +737,7 @@ for (int num : nums) {
 ### 11.2 二维前缀和
 **典型题**：矩阵区域和 #304
 
-```
+```java
 // 构建
 prefix[i][j] = prefix[i-1][j] + prefix[i][j-1] - prefix[i-1][j-1] + matrix[i-1][j-1]
 
@@ -749,7 +749,7 @@ sum = prefix[r2+1][c2+1] - prefix[r1][c2+1] - prefix[r2+1][c1] + prefix[r1][c1]
 **核心**：O(1) 修改区间，O(n) 还原。前缀和的逆操作。
 **典型题**：区间加法 #370、航班预订统计 #1109、拼车 #1094
 
-```
+```java
 // 构建差分数组
 int[] diff = new int[n + 1];  // 多一位防止越界
 
@@ -778,7 +778,7 @@ for (int i = 1; i < n; i++)
 ### 12.1 区间调度（按结束时间排序）
 **典型题**：无重叠区间 #435、用最少箭引爆气球 #452
 
-```
+```java
 // 按结束时间升序排列
 Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
 
@@ -796,7 +796,7 @@ for (int i = 1; i < intervals.length; i++) {
 ### 12.2 跳跃游戏
 **典型题**：跳跃游戏 #55、跳跃游戏 II #45
 
-```
+```java
 // 跳跃游戏 II：贪心求最少跳跃次数
 int jumps = 0, curEnd = 0, farthest = 0;
 for (int i = 0; i < n - 1; i++) {
@@ -811,7 +811,7 @@ for (int i = 0; i < n - 1; i++) {
 ### 12.3 分配问题
 **典型题**：分发糖果 #135
 
-```
+```java
 // 两次遍历：左到右保证右边比左边大的多分，右到左保证左边比右边大的多分
 int[] candies = new int[n];
 Arrays.fill(candies, 1);
@@ -826,7 +826,7 @@ for (int i = n - 2; i >= 0; i--)
 ## 十三、位运算
 
 ### 核心技巧
-```
+```java
 x & (x - 1)    // 消除最低位的 1（Brian Kernighan）
 x & (-x)       // 提取最低位的 1（lowbit）
 x ^ x == 0     // 异或自消
@@ -836,14 +836,14 @@ x ^ 0 == x     // 异或恒等
 ### 13.1 只出现一次的数字
 **典型题**：#136（一个）、#137（位计数）、#260（两个）
 
-```
+```java
 // #136：其他数字出现两次，一个出现一次 → 全部异或
 int result = 0;
 for (int num : nums) result ^= num;
 return result;
 ```
 
-```
+```java
 // #260：两个不同的数各出现一次 → 异或后按某位分组
 int xor = 0;
 for (int num : nums) xor ^= num;
@@ -856,7 +856,7 @@ for (int num : nums) {
 ```
 
 ### 13.2 位操作常用套路
-```
+```java
 // 判断第 k 位是否为 1
 (n >> k) & 1
 
@@ -897,7 +897,7 @@ for (int[] interval : intervals) {
 ```
 
 ### 14.2 插入区间 #57
-```
+```java
 // 三段式处理：左侧不重叠 → 重叠合并 → 右侧不重叠
 List<int[]> result = new ArrayList<>();
 int i = 0;
@@ -918,7 +918,7 @@ while (i < n) result.add(intervals[i++]);
 ### 14.3 会议室问题（扫描线）
 **典型题**：会议室 II #253（最小会议室数）
 
-```
+```java
 // 差分/扫描线：将开始和结束拆成事件
 int[] starts = new int[n], ends = new int[n];
 for (int i = 0; i < n; i++) {
@@ -943,7 +943,7 @@ for (int i = 0; i < n; i++) {
 **适用**：字符串前缀匹配、自动补全、单词搜索
 **典型题**：实现 Trie #208、单词搜索 II #212、添加与搜索单词 #211
 
-```
+```java
 class Trie {
     private Trie[] children = new Trie[26];
     private boolean isEnd = false;
@@ -993,7 +993,7 @@ class Trie {
 ### 核心思路
 `dp[i][j]` 表示区间 `[i, j]` 的最优解，遍历顺序：**先枚举区间长度，再枚举左端点**。
 
-```
+```java
 // 初始化：单个元素（长度为 1）
 for (int i = 0; i < n; i++) dp[i][i] = base_case;
 
@@ -1010,13 +1010,13 @@ for (int len = 2; len <= n; len++) {
 ```
 
 **戳气球 #312**（`dp[i][j]` = 消灭开区间 `(i,j)` 内所有气球的最大硬币，i/j 是边界不戳）：
-```
+```java
 // 枚举最后一个被戳的气球 k
 dp[i][j] = max(dp[i][k] + nums[i]*nums[k]*nums[j] + dp[k][j])  // i < k < j
 ```
 
 **最长回文子序列 #516**：
-```
+```java
 // dp[i][j] = s[i..j] 的最长回文子序列长度；dp[i][i] = 1
 if (s[i] == s[j]) dp[i][j] = dp[i+1][j-1] + 2;
 else              dp[i][j] = Math.max(dp[i+1][j], dp[i][j-1]);
@@ -1029,7 +1029,7 @@ else              dp[i][j] = Math.max(dp[i+1][j], dp[i][j-1]);
 ### 核心思路
 用整数的二进制位表示集合状态，适用于元素数量 ≤ 20 的枚举子集问题。
 
-```
+```java
 // dp[mask][i] = 经过 mask 表示的节点集合且最后到达节点 i 的最小代价
 int[][] dp = new int[1 << n][n];
 for (int[] row : dp) Arrays.fill(row, INF);
@@ -1049,7 +1049,7 @@ for (int mask = 0; mask < (1 << n); mask++) {
 ```
 
 **常用位操作**：
-```
+```java
 (mask >> i) & 1            // 判断第 i 位是否为 1
 mask | (1 << i)            // 加入第 i 个元素
 mask ^ (1 << i)            // 删除第 i 个元素（已知该位为 1）
@@ -1067,7 +1067,7 @@ for (int sub = mask; sub > 0; sub = (sub - 1) & mask) { ... }
 含负权边的最短路；检测负权环；有跳数限制的最短路（如最便宜的航班 #787）
 
 **Bellman-Ford**（O(VE)，最多松弛 V-1 轮）：
-```
+```java
 int[] dist = new int[n];
 Arrays.fill(dist, INF);
 dist[start] = 0;
@@ -1083,7 +1083,7 @@ for (int i = 0; i < n - 1; i++) {       // 最多 V-1 轮
 ```
 
 **SPFA（队列优化版，平均 O(E)）**：
-```
+```java
 Queue<Integer> queue = new LinkedList<>();
 boolean[] inQueue = new boolean[n];
 int[] dist = new int[n];
@@ -1113,7 +1113,7 @@ while (!queue.isEmpty()) {
 
 **适用**：节点数 ≤ 500，求所有节点对最短路，O(V³)
 
-```
+```java
 int[][] dist = new int[n][n];
 for (int[] row : dist) Arrays.fill(row, INF);
 for (int i = 0; i < n; i++) dist[i][i] = 0;
@@ -1135,7 +1135,7 @@ for (int k = 0; k < n; k++)
 
 **适用**：单点更新 + 前缀和查询，O(log n)；代码比线段树更简洁
 
-```
+```java
 int[] bit = new int[n + 1];  // 下标从 1 开始
 
 // 单点更新：将位置 i 的值加 delta
@@ -1159,7 +1159,7 @@ int rangeQuery(int l, int r) {
 ```
 
 **逆序对套路**（离散化 + 树状数组，O(n log n)）：
-```
+```java
 // 离散化后从右往左遍历：
 // query(nums[i] - 1) = 已处理中比 nums[i] 小的数量（即 nums[i] 右边的逆序对数）
 // update(nums[i], 1) 将 nums[i] 计入 BIT
@@ -1175,7 +1175,7 @@ int rangeQuery(int l, int r) {
 
 **适用**：区间查询 + 单点/区间更新，O(log n)；支持区间最值等不可差分操作
 
-```
+```java
 int[] tree = new int[4 * n];
 
 // 建树
@@ -1212,7 +1212,7 @@ int query(int node, int start, int end, int l, int r) {
 
 **适用**：在文本串中查找模式串的所有位置，O(n+m)
 
-```
+```java
 // 构建 next 数组（部分匹配表）
 // next[i] = 模式串 p[0..i] 的最长真前缀 == 真后缀的长度
 int[] buildNext(String p) {
@@ -1248,7 +1248,7 @@ List<Integer> kmp(String text, String pattern) {
 
 **适用**：检测有向图中是否存在环；得到逆拓扑序
 
-```
+```java
 // 颜色：0 = 未访问（白）；1 = 访问中（灰，在递归栈中）；2 = 已完成（黑）
 int[] color = new int[n];
 List<Integer> order = new ArrayList<>();
