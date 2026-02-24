@@ -52,4 +52,32 @@ class EditDistanceTest {
     void testSingleCharReplace() {
         assertEquals(1, solution.minDistance("a", "b"));
     }
+
+    // ---- 解法二：滚动数组优化 ----
+
+    @Test
+    @DisplayName("滚动数组：horse → ros 与标准 DP 结果一致")
+    void testOptimizedHorseToRos() {
+        assertEquals(3, solution.minDistanceOptimized("horse", "ros"));
+    }
+
+    @Test
+    @DisplayName("滚动数组：intention → execution 与标准 DP 结果一致")
+    void testOptimizedIntentionToExecution() {
+        assertEquals(5, solution.minDistanceOptimized("intention", "execution"));
+    }
+
+    @Test
+    @DisplayName("滚动数组：空字符串边界情况")
+    void testOptimizedEmpty() {
+        assertEquals(0, solution.minDistanceOptimized("", ""));
+        assertEquals(3, solution.minDistanceOptimized("abc", ""));
+        assertEquals(3, solution.minDistanceOptimized("", "abc"));
+    }
+
+    @Test
+    @DisplayName("滚动数组：完全相同字符串")
+    void testOptimizedIdentical() {
+        assertEquals(0, solution.minDistanceOptimized("abc", "abc"));
+    }
 }

@@ -57,4 +57,40 @@ class MergeKSortedListsTest {
         ListNode[] lists = {ListNode.of(2), ListNode.of(1)};
         assertArrayEquals(new int[]{1, 2}, solution.mergeKLists(lists).toArray());
     }
+
+    // ---- 解法二：分治合并 ----
+
+    @Test
+    @DisplayName("分治：三条链表合并结果与堆方法一致")
+    void testDCMergeThreeLists() {
+        ListNode[] lists = {
+            ListNode.of(1, 4, 5),
+            ListNode.of(1, 3, 4),
+            ListNode.of(2, 6)
+        };
+        assertArrayEquals(
+            new int[]{1, 1, 2, 3, 4, 4, 5, 6},
+            solution.mergeKListsDC(lists).toArray()
+        );
+    }
+
+    @Test
+    @DisplayName("分治：空链表数组返回 null")
+    void testDCEmptyArray() {
+        assertNull(solution.mergeKListsDC(new ListNode[0]));
+    }
+
+    @Test
+    @DisplayName("分治：单条链表原样返回")
+    void testDCSingleList() {
+        ListNode[] lists = {ListNode.of(1, 2, 3)};
+        assertArrayEquals(new int[]{1, 2, 3}, solution.mergeKListsDC(lists).toArray());
+    }
+
+    @Test
+    @DisplayName("分治：两条单节点链表合并后有序")
+    void testDCTwoSingleNodeLists() {
+        ListNode[] lists = {ListNode.of(2), ListNode.of(1)};
+        assertArrayEquals(new int[]{1, 2}, solution.mergeKListsDC(lists).toArray());
+    }
 }

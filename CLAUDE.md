@@ -49,4 +49,4 @@ Each test class uses `@DisplayName` with Chinese descriptions for readable test 
 
 ### Algorithm Templates
 
-`.claude/plans/algorithm-templates.md` contains a 570-line reference covering all implemented patterns (DP, graph, backtracking, sliding window, two pointers, monotonic stack, binary search, tree DP, heap/Quick Select). Consult this before implementing new algorithms to stay consistent with existing patterns.
+`.claude/plans/algorithm-templates.md` contains 23 章、约 1330 行的算法模板速查手册，覆盖已实现模式及待扩展高级模式（DP、图论、回溯、滑动窗口、双指针、单调栈/队列、二分查找、树形 DP、堆/快速选择、前缀和/差分、贪心、位运算、区间问题、Trie、区间 DP、状态压缩 DP、Bellman-Ford/SPFA、Floyd-Warshall、树状数组、线段树、KMP、DFS 三色拓扑排序）。实现新算法前请先参考此文件以保持风格一致。

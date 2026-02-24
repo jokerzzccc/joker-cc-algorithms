@@ -598,13 +598,13 @@ void dfs(TreeNode node) {
 // 后序遍历：先处理子树，再汇聚到根
 int dfs(TreeNode node) {
     if (node == null) return 0;
-    int left = dfs(node.left);    // 左子树结果
-    int right = dfs(node.right);  // 右子树结果
+    int left = Math.max(0, dfs(node.left));    // 左子树贡献（负数则不选，截断为 0）
+    int right = Math.max(0, dfs(node.right));  // 右子树贡献（负数则不选，截断为 0）
 
-    // 用子树结果更新全局答案
+    // 用子树结果更新全局答案（经过当前节点的最大路径和）
     ans = Math.max(ans, left + right + node.val);
 
-    // 返回当前子树能提供的最大贡献
+    // 返回当前子树能提供的最大单侧贡献（只能选左或右，不能拐弯）
     return node.val + Math.max(left, right);
 }
 ```
@@ -883,7 +883,7 @@ n > 0 && (n & (n - 1)) == 0
 2. 遍历时维护当前区间的边界
 
 ### 14.1 合并区间 #56
-```
+```java
 Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
 List<int[]> merged = new ArrayList<>();
 for (int[] interval : intervals) {
@@ -1300,6 +1300,8 @@ Collections.reverse(order);  // 翻转后序得到拓扑序
 | 连通性判断 | 并查集 / DFS |
 | 所有方案枚举 | 回溯 |
 | 最优子结构 | 动态规划 |
+| 恰好装满 / 物品选择限制 | 背包 DP（0-1 / 完全）|
+| 字符串拆分 / 分割可行性 | 记忆化搜索 / DP |
 | 两个约束维度的背包 | 二维费用背包 |
 | 子数组/子串计数 | 前缀和 |
 | 区间批量修改 | 差分数组 |

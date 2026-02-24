@@ -15,15 +15,18 @@ package com.joker.algorithms.dp;
  *       - 删除：dp[i-1][j]  （删掉 word1[i]）
  *       - 插入：dp[i][j-1]  （在 word1[i] 后插入 word2[j]）
  *
- *   初始化：
- *     dp[i][0] = i（将前 i 个字符全删）
- *     dp[0][j] = j（插入 j 个字符）
+ *   解法对比：
+ *   - 解法一（标准 2D DP）：直观易理解，时间 O(m×n)，空间 O(m×n)
+ *   - 解法二（滚动数组优化）：只保留两行，时间 O(m×n)，空间 O(n)
  *
  * 时间复杂度：O(m × n)
- * 空间复杂度：O(m × n)，可压缩至 O(n)
+ * 空间复杂度：O(m × n) 解法一，O(n) 解法二
  */
 public class EditDistance {
 
+    /**
+     * 解法一：标准二维 DP
+     */
     public int minDistance(String word1, String word2) {
         int m = word1.length(), n = word2.length();
         int[][] dp = new int[m + 1][n + 1];
@@ -47,5 +50,36 @@ public class EditDistance {
             }
         }
         return dp[m][n];
+    }
+
+    /**
+     * 解法二：滚动数组优化，空间 O(n)
+     * 每行只依赖上一行，因此用两个一维数组交替即可
+     */
+    public int minDistanceOptimized(String word1, String word2) {
+        int m = word1.length(), n = word2.length();
+        int[] prev = new int[n + 1]; // 上一行
+        int[] curr = new int[n + 1]; // 当前行
+
+        // 初始化第 0 行：空字符串 → word2 前 j 个字符
+        for (int j = 0; j <= n; j++) prev[j] = j;
+
+        for (int i = 1; i <= m; i++) {
+            curr[0] = i; // 第 i 行第 0 列：word1 前 i 个字符 → 空字符串
+            for (int j = 1; j <= n; j++) {
+                if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
+                    curr[j] = prev[j - 1]; // 字符相同，无需操作
+                } else {
+                    curr[j] = 1 + Math.min(prev[j - 1],         // 替换
+                                   Math.min(prev[j],             // 删除
+                                            curr[j - 1]));       // 插入
+                }
+            }
+            // 滚动：当前行变为上一行
+            int[] temp = prev;
+            prev = curr;
+            curr = temp;
+        }
+        return prev[n];
     }
 }

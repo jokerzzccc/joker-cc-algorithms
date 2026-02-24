@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 题目：子集 II（LeetCode #90）
+ * 题目：子集 / 子集 II（LeetCode #78 / #90）
  * 难度：Medium
  * 模式：回溯 + start 参数 + 同层剪枝
  *
@@ -13,10 +13,11 @@ import java.util.List;
  *   子集问题用 start 参数避免重复（每次只从 start 往后选），
  *   每个状态（包括中间状态）都是一个合法子集，直接加入结果。
  *
- *   含重复元素时去重：
- *     先排序，在同一递归层（相同 start），若当前元素与前一个相同，则跳过。
- *     条件：i > start && nums[i] == nums[i-1]
- *     （注意与全排列去重条件的区别）
+ *   解法对比：
+ *   - 解法一（#78 无重复）：标准回溯，从 start 枚举，时间 O(n × 2ⁿ)，空间 O(n)
+ *   - 解法二（#90 含重复）：先排序，在同层剪枝 i > start && nums[i] == nums[i-1]，
+ *     时间 O(n × 2ⁿ)，空间 O(n)
+ *     （注意与全排列去重条件的区别：全排列用 !used[i-1]，子集用 i > start）
  *
  * 时间复杂度：O(n × 2ⁿ)
  * 空间复杂度：O(n)

@@ -26,7 +26,7 @@ joker-claude-project-04-algorithms/
     │   ├── binarysearch/   # 二分查找
     │   ├── stack/          # 栈 & 单调栈
     │   ├── heap/           # 堆 & 优先队列
-    │   └── unionfind/      # 并查集
+    │   └── unionfind/      # 并查集（目录已建，实现待扩展；当前并查集代码在 graph/NumberOfProvinces.java）
     └── test/java/com/joker/algorithms/
         └── （镜像 main 目录结构）
 ```
@@ -64,8 +64,8 @@ joker-claude-project-04-algorithms/
 ### 回溯 / 搜索 — 重点，4 题
 | 文件 | 题目 | LeetCode | 模式 |
 |------|------|----------|------|
-| `Permutations.java` | 全排列 | #46 | 回溯 + 去重 |
-| `Subsets.java` | 子集 II | #90 | 回溯 + 剪枝 |
+| `Permutations.java` | 全排列 I / II | #46 / #47 | 回溯 + used 数组 + 去重 |
+| `Subsets.java` | 子集 I / II | #78 / #90 | 回溯 + start 参数 + 同层剪枝 |
 | `CombinationSumII.java` | 组合总和 II | #40 | 回溯 + 剪枝 |
 | `NQueens.java` | N 皇后 | #51 | 回溯 + 约束剪枝 |
 
@@ -124,9 +124,9 @@ public class XxxAlgorithm {
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | Phase 1 | pom.xml + 目录结构 + README.md | ✅ 完成 |
-| Phase 2 | 重点：DP（5）+ 图论（5）+ 回溯（4）| ✅ 完成（25 题全部实现）|
-| Phase 3 | 数组（4）+ 树（3）+ 其他（4）| ✅ 完成 |
-| Phase 4 | `mvn test` 全部通过 | ✅ 完成（125 tests, 0 failures）|
+| Phase 2 | 重点：DP（5）+ 图论（5）+ 回溯（4）| ✅ 完成（14 题）|
+| Phase 3 | 数组（4）+ 树（3）+ 其他（4）| ✅ 完成（11 题，累计 25 题全部实现）|
+| Phase 4 | `mvn test` 全部通过 | ✅ 完成（149 tests, 0 failures）|
 | Phase 5 | 模板补充：区间DP、Bitmask DP、Bellman-Ford、Floyd-Warshall、树状数组、线段树、KMP、DFS三色拓扑排序 | ✅ 完成（模板已就绪，Java 实现待扩展）|
 
 ---

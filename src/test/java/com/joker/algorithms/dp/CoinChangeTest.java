@@ -45,4 +45,30 @@ class CoinChangeTest {
     void testGreedyFails() {
         assertEquals(2, solution.coinChange(new int[]{1, 3, 4}, 6));
     }
+
+    // ---- 解法二：记忆化 DFS ----
+
+    @Test
+    @DisplayName("记忆化 DFS：标准用例与 DP 结果一致")
+    void testMemoStandardCase() {
+        assertEquals(2, solution.coinChangeMemo(new int[]{1, 5, 10, 25}, 30));
+    }
+
+    @Test
+    @DisplayName("记忆化 DFS：无法凑出时返回 -1")
+    void testMemoImpossible() {
+        assertEquals(-1, solution.coinChangeMemo(new int[]{2}, 3));
+    }
+
+    @Test
+    @DisplayName("记忆化 DFS：金额为零时需要 0 枚")
+    void testMemoZeroAmount() {
+        assertEquals(0, solution.coinChangeMemo(new int[]{1, 2, 5}, 0));
+    }
+
+    @Test
+    @DisplayName("记忆化 DFS：贪心失效场景与 DP 一致")
+    void testMemoGreedyFails() {
+        assertEquals(2, solution.coinChangeMemo(new int[]{1, 3, 4}, 6));
+    }
 }

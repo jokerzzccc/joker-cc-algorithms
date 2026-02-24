@@ -35,7 +35,7 @@ public class LongestIncreasingSubsequence {
         int ans = 1;
         for (int i = 1; i < n; i++) {
             for (int j = 0; j < i; j++) {
-                // nums[j] 可以接在 nums[j] 后面
+                // nums[i] 可以接在 nums[j] 后面
                 if (nums[j] < nums[i]) {
                     dp[i] = Math.max(dp[i], dp[j] + 1);
                 }

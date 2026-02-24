@@ -85,4 +85,38 @@ class ShortestPathBinaryMatrixTest {
         int[][] grid = {{0}};
         assertEquals(1, solution.shortestPathBinaryMatrixSafe(grid));
     }
+
+    // ---- 解法一：标准 BFS（修改原数组标记访问） ----
+
+    @Test
+    @DisplayName("标准 BFS：2×2 全通矩阵对角线走 2 步")
+    void testStandardBfsTwoByTwo() {
+        int[][] grid = {{0, 0}, {0, 0}};
+        assertEquals(2, solution.shortestPathBinaryMatrix(grid));
+    }
+
+    @Test
+    @DisplayName("标准 BFS：起点被堵返回 -1")
+    void testStandardBfsStartBlocked() {
+        int[][] grid = {{1, 0}, {0, 0}};
+        assertEquals(-1, solution.shortestPathBinaryMatrix(grid));
+    }
+
+    @Test
+    @DisplayName("标准 BFS：1×1 矩阵路径长度为 1")
+    void testStandardBfsSingleCell() {
+        int[][] grid = {{0}};
+        assertEquals(1, solution.shortestPathBinaryMatrix(grid));
+    }
+
+    @Test
+    @DisplayName("标准 BFS：3×3 需要绕路的情况")
+    void testStandardBfsDetour() {
+        int[][] grid = {
+            {0, 0, 0},
+            {1, 1, 0},
+            {1, 1, 0}
+        };
+        assertEquals(4, solution.shortestPathBinaryMatrix(grid));
+    }
 }

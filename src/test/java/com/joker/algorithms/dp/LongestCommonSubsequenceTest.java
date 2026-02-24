@@ -52,4 +52,31 @@ class LongestCommonSubsequenceTest {
     void testSingleCharNoMatch() {
         assertEquals(0, solution.longestCommonSubsequence("a", "b"));
     }
+
+    // ---- 解法二：滚动数组优化 ----
+
+    @Test
+    @DisplayName("滚动数组：标准用例与 2D DP 结果一致")
+    void testOptimizedStandardCase() {
+        assertEquals(3, solution.longestCommonSubsequenceOptimized("abcde", "ace"));
+    }
+
+    @Test
+    @DisplayName("滚动数组：完全相同字符串")
+    void testOptimizedIdentical() {
+        assertEquals(3, solution.longestCommonSubsequenceOptimized("abc", "abc"));
+    }
+
+    @Test
+    @DisplayName("滚动数组：无公共字符")
+    void testOptimizedNoCommon() {
+        assertEquals(0, solution.longestCommonSubsequenceOptimized("abc", "def"));
+    }
+
+    @Test
+    @DisplayName("滚动数组：空字符串边界情况")
+    void testOptimizedEmpty() {
+        assertEquals(0, solution.longestCommonSubsequenceOptimized("", "abc"));
+        assertEquals(0, solution.longestCommonSubsequenceOptimized("abc", ""));
+    }
 }
